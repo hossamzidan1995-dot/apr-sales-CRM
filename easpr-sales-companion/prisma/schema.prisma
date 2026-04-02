@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  username    String   @unique
+  password    String
+  displayName String
+  role        String   @default("agent")
+  leads       Lead[]
+  calls       Call[]
+  createdAt   DateTime @default(now())
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  label     String
+  type      String   @default("text")
+  updatedAt DateTime @updatedAt
+}
+
+model Lead {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  source    String
+  category  String
+  job       String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  calls     Call[]
+  createdAt DateTime @default(now())
+}
+
+model Call {
+  id           String   @id @default(cuid())
+  leadId       String
+  lead         Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  score        Int      @default(0)
+  scoreLabel   String   @default("")
+  fit          String   @default("")
+  need         String   @default("")
+  budget       String   @default("")
+  timeline     String   @default("")
+  callDuration Int      @default(0)
+  outcome      String   @default("")
+  objection    String   @default("")
+  promise      String   @default("")
+  personal     String   @default("")
+  followUpDate String   @default("")
+  waMessage    String   @default("")
+  dismissed    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
